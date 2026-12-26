@@ -1,0 +1,12 @@
+{
+  "name": "agentorama",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A live view of your Claude Code sessions and their subagents, as a small management game.",
+  "license": "MIT",
+  "repository": "github:osuobiem/agentorama",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "files": ["server.mjs", "lib/", "public/"],
+  "scripts": { "start": "node server.mjs", "test": "node --test" }
+}

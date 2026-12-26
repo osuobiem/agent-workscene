@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en" data-theme="factory">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Agentorama</title>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/main.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1><img src="/icon.svg" alt="" width="26" height="26" />Agentorama</h1>
+      <p id="link" role="status"><i aria-hidden="true"></i><span>Connecting</span></p>
+      <strong id="demo" hidden>Demo<span>: invented workers</span></strong>
+      <div class="tools">
+        <div id="themes" role="group" aria-label="Theme"></div>
+        <input id="volume" type="range" min="0" max="100" step="5" aria-label="Volume" title="Volume" hidden />
+        <button id="sound" type="button" aria-pressed="false"><i aria-hidden="true"></i><span>Sound</span></button>
+        <button id="full" type="button" aria-pressed="false" hidden>
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path class="grow" d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" />
+            <path class="shrink" d="M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4" />
+          </svg>
+          <span>Fullscreen</span>
+        </button>
+        <button id="view" type="button" aria-pressed="false" title="List (L)">List</button>
+      </div>
+    </header>
+    <main>
+      <section id="stage" aria-label="The workplace">
+        <div id="frame">
+          <div id="scene" aria-hidden="true">
+            <canvas data-layer="rooms"></canvas>
+            <canvas data-layer="people"></canvas>
+            <canvas data-layer="light" hidden></canvas>
+            <canvas data-layer="signs"></canvas>
+          </div>
+          <div id="people" role="group" aria-label="Workers"></div>
+        </div>
+      </section>
+      <section id="list" aria-label="All workers" hidden></section>
+      <div id="tip" hidden aria-hidden="true"></div>
+      <p id="note" role="status"></p>
+      <aside id="panel" role="dialog" aria-labelledby="panel-name" tabindex="-1" hidden></aside>
+    </main>
+    <noscript>This page needs JavaScript.</noscript>
+  </body>
+</html>
