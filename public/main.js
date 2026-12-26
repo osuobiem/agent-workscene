@@ -17,14 +17,14 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)')
 const saved = {
   get(key) {
     try {
-      return localStorage.getItem(`agentorama.${key}`)
+      return localStorage.getItem(`agent-workscene.${key}`)
     } catch {
       return null
     }
   },
   set(key, value) {
     try {
-      localStorage.setItem(`agentorama.${key}`, value)
+      localStorage.setItem(`agent-workscene.${key}`, value)
     } catch {
       /* private window: not remembered */
     }
@@ -387,7 +387,7 @@ function receive(next) {
   if (selected) showPanel()
   if (scene.hovered) point(scene.hovered)
   const { working, waiting } = next.counts
-  document.title = working + waiting ? `${working} working · Agentorama` : 'Agentorama'
+  document.title = working + waiting ? `${working} working · Agent Workscene` : 'Agent Workscene'
 }
 
 function status(kind, text) {
@@ -454,4 +454,4 @@ setInterval(() => {
 }, 15_000)
 
 // For checks in a browser.
-window.agentorama = { scene, select }
+window.workscene = { scene, select }

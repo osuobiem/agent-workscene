@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 // node server.mjs — see README.md
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -57,8 +58,8 @@ setInterval(() => {
 
 const server = createServer({ publicDir: path.join(root, 'public'), stream, port: settings.port })
 server.on('error', (error) => {
-  console.error(error.code === 'EADDRINUSE' ? `Port ${settings.port} is in use. Set AGENTORAMA_PORT to another one.` : error.message)
+  console.error(error.code === 'EADDRINUSE' ? `Port ${settings.port} is in use. Set AGENT_WORKSCENE_PORT to another one.` : error.message)
   process.exit(1)
 })
-server.listen(settings.port, '127.0.0.1', () => console.log(`Agentorama: http://localhost:${settings.port}`))
+server.listen(settings.port, '127.0.0.1', () => console.log(`Agent Workscene: http://localhost:${settings.port}`))
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => process.exit(0))

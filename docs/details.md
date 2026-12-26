@@ -1,4 +1,4 @@
-# Agentorama in detail
+# Agent Workscene in detail
 
 The [README](../README.md) says what it is and how to start it. This page says how it works.
 
@@ -15,8 +15,8 @@ Only reads, never writes, under `~/.claude/projects/` (or in `CLAUDE_CONFIG_DIR`
 And beside that:
 
 - `.git` of the folder a session works in: only the address of `origin`, for the links to issues.
-- only if you turn it on, `gh issue view` for issue titles, kept in `~/.agentorama/`. With
-  `AGENTORAMA_GH_PER_HOUR=6` it asks GitHub for at most six an hour, with your own sign-in. Without it
+- only if you turn it on, `gh issue view` for issue titles, kept in `~/.agent-workscene/`. With
+  `AGENT_WORKSCENE_GH_PER_HOUR=6` it asks GitHub for at most six an hour, with your own sign-in. Without it
   nothing leaves your computer, and issue numbers are still links.
 - with a lock script: the lock beside it, and `ps`, to see whose job runs and whose waits.
 

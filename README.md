@@ -1,10 +1,10 @@
-# Agentorama
+# Agent Workscene
 
 **Watch your Claude Code agents at work, in a tiny tycoon world.**
 
-[**Try the demo**](https://osuobiem.github.io/agentorama/) in your browser: invented workers, nothing to install.
+[**Try the demo**](https://osuobiem.github.io/agent-workscene/) in your browser: invented workers, nothing to install.
 
-[![A factory in which small workers sit at desks, one tends a furnace and others rest on sofas](docs/factory.png)](https://osuobiem.github.io/agentorama/)
+[![A factory in which small workers sit at desks, one tends a furnace and others rest on sofas](docs/factory.png)](https://osuobiem.github.io/agent-workscene/)
 
 Every Claude Code session on your computer gets a worker at a desk, and you see what each of them is
 doing right now: reading, writing, testing, waiting for you, or stuck. A session that starts subagents
@@ -15,19 +15,22 @@ moves up to a balcony and leads a team of its own. Long tests and builds are don
 | ![The office, with a big copier](docs/office.png) | ![The kitchen in the evening, with an oven](docs/kitchen.png) | ![The spellworks at night, with a dragon](docs/spellworks.png) |
 
 > This is an early version. Its tests run on macOS, Linux and Windows; the page itself has been used
-> in Chrome on a Mac. Firefox is not tested.
+> in Chrome and Safari on a Mac. Firefox is not tested.
 
 ## Start
 
 You need [Node](https://nodejs.org) 22 or newer, and nothing else: no packages, no build.
 
 ```bash
-git clone https://github.com/osuobiem/agentorama.git
-cd agentorama
+git clone https://github.com/osuobiem/agent-workscene.git
+cd agent-workscene
 node server.mjs
 ```
 
-Then open <http://localhost:4777>. It finds your sessions by itself.
+Then open <http://localhost:4777>. It finds your sessions by itself. `Ctrl+C` in the terminal stops it.
+If port 4777 is taken, choose another one with `AGENT_WORKSCENE_PORT` (see [Settings](#settings)).
+
+Coming soon: `npx agent-workscene`, without cloning anything.
 
 ## Your data stays with you
 
@@ -75,39 +78,39 @@ for finished and stuck, because a hidden page asks the server for nothing.
 
 ## Settings
 
-None are needed. You can set these as environment variables, or in `~/.agentorama/config.json` (names in brackets).
-`AGENTORAMA_DIR` puts that folder somewhere else.
+None are needed. You can set these as environment variables, or in `~/.agent-workscene/config.json` (names in brackets).
+`AGENT_WORKSCENE_DIR` puts that folder somewhere else.
 
 | Variable | Default |
 | --- | --- |
-| `AGENTORAMA_PORT` (`port`) | `4777` |
-| `AGENTORAMA_PROJECTS_DIR` (`projectsDir`) | `~/.claude/projects` |
-| `AGENTORAMA_PROJECTS` (`projects`) | all; or parts of folder names, such as `shop, blog` |
-| `AGENTORAMA_ACTIVE_HOURS` (`activeHours`) | `24` |
-| `AGENTORAMA_HEAVY_SCRIPT` (`heavyScript`) | none; a script that lets one job run at a time |
-| `AGENTORAMA_HEAVY_LOCK` (`heavyLock`) | `.heavy.lock` beside it |
-| `AGENTORAMA_REPO` (`repo`) | none; `owner/name` for projects without a GitHub address of their own |
-| `AGENTORAMA_GH_PER_HOUR` (`ghPerHour`) | `0`: never call `gh` |
-| `AGENTORAMA_STUCK_MINUTES` (`stuckMinutes`) | `8` |
-| `AGENTORAMA_STUCK_RUNNING_MINUTES` (`stuckRunningMinutes`) | `15` |
-| `AGENTORAMA_SILENT_MINUTES` (`silentMinutes`) | `60` |
+| `AGENT_WORKSCENE_PORT` (`port`) | `4777` |
+| `AGENT_WORKSCENE_PROJECTS_DIR` (`projectsDir`) | `~/.claude/projects` |
+| `AGENT_WORKSCENE_PROJECTS` (`projects`) | all; or parts of folder names, such as `shop, blog` |
+| `AGENT_WORKSCENE_ACTIVE_HOURS` (`activeHours`) | `24` |
+| `AGENT_WORKSCENE_HEAVY_SCRIPT` (`heavyScript`) | none; a script that lets one job run at a time |
+| `AGENT_WORKSCENE_HEAVY_LOCK` (`heavyLock`) | `.heavy.lock` beside it |
+| `AGENT_WORKSCENE_REPO` (`repo`) | none; `owner/name` for projects without a GitHub address of their own |
+| `AGENT_WORKSCENE_GH_PER_HOUR` (`ghPerHour`) | `0`: never call `gh` |
+| `AGENT_WORKSCENE_STUCK_MINUTES` (`stuckMinutes`) | `8` |
+| `AGENT_WORKSCENE_STUCK_RUNNING_MINUTES` (`stuckRunningMinutes`) | `15` |
+| `AGENT_WORKSCENE_SILENT_MINUTES` (`silentMinutes`) | `60` |
 
-With `AGENTORAMA_HEAVY_SCRIPT` the machine belongs to that script alone: whoever holds its lock (a
+With `AGENT_WORKSCENE_HEAVY_SCRIPT` the machine belongs to that script alone: whoever holds its lock (a
 folder with a file `pid`) works the machine, and the others stand in line.
 
 To see the titles of GitHub issues, install [`gh`](https://cli.github.com) and set
-`AGENTORAMA_GH_PER_HOUR=6`. It then asks GitHub for at most six titles an hour, with your own sign-in.
+`AGENT_WORKSCENE_GH_PER_HOUR=6`. It then asks GitHub for at most six titles an hour, with your own sign-in.
 
 ## Good to know
 
 - Claude Code's files are not made for other programs, so an update of Claude Code can break this. The
   page says so when it can no longer read them.
 - A command that waits for your permission looks the same as one that runs.
-- Agentorama is an independent project. It is not made or endorsed by Anthropic.
+- Agent Workscene is an independent project. It is not made or endorsed by Anthropic.
 
 ## Help
 
-Problems and ideas are welcome as [issues](https://github.com/osuobiem/agentorama/issues). Please do not
+Problems and ideas are welcome as [issues](https://github.com/osuobiem/agent-workscene/issues). Please do not
 paste your session files there: they hold your conversations. [How it works](docs/details.md) is the
 place to begin with the code, and `node --test` runs the tests.
 
