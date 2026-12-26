@@ -2,7 +2,24 @@
 
 **Watch your Claude Code agents at work, in a tiny tycoon world.**
 
-[**Try the demo**](https://osuobiem.github.io/agent-workscene/) in your browser: invented workers, nothing to install.
+## Start
+
+You need [Node](https://nodejs.org) 22 or newer. In a terminal, run:
+
+```bash
+npx agent-workscene
+```
+
+Then open <http://localhost:4777>. That is all: it finds your Claude Code sessions by itself.
+
+- **Stop it** with `Ctrl+C` in the terminal.
+- **Port 4777 is taken?** On macOS and Linux: `AGENT_WORKSCENE_PORT=4800 npx agent-workscene`. For Windows and
+  the rest, see [Settings](#settings).
+- **Without npm:** `git clone https://github.com/osuobiem/agent-workscene.git`, then `node server.mjs` in that folder.
+
+Only want to look? [**Try the demo**](https://osuobiem.github.io/agent-workscene/) in your browser, with invented workers.
+
+## What it is
 
 [![A factory in which small workers sit at desks, one tends a furnace and others rest on sofas](docs/factory.png)](https://osuobiem.github.io/agent-workscene/)
 
@@ -17,22 +34,10 @@ moves up to a balcony and leads a team of its own. Long tests and builds are don
 > This is an early version. Its tests run on macOS, Linux and Windows; the page itself has been used
 > in Chrome and Safari on a Mac. Firefox is not tested.
 
-## Start
-
-You need [Node](https://nodejs.org) 22 or newer, and nothing else: no packages, no build.
-
-```bash
-npx agent-workscene
-```
-
-Then open <http://localhost:4777>. It finds your sessions by itself. `Ctrl+C` in the terminal stops it.
-If port 4777 is taken, choose another one with `AGENT_WORKSCENE_PORT` (see [Settings](#settings)).
-
-Or without npm: `git clone https://github.com/osuobiem/agent-workscene.git`, then `node server.mjs` in that folder.
-
 ## Your data stays with you
 
-- It only reads Claude Code's own files, and **nothing leaves your computer**.
+- It only reads: Claude Code's own files, and from each project the address of its GitHub repository.
+  **Nothing leaves your computer.**
 - The page never gets your prompts, Claude's answers, commands, file contents or full paths. It gets
   short descriptions, such as "Runs the tests", names of files, branches and project folders, and times.
 - Texts that look as if they hold a password, key or address are dropped. That check is a net, not a proof.
@@ -77,7 +82,11 @@ for finished and stuck, because a hidden page asks the server for nothing.
 ## Settings
 
 None are needed. You can set these as environment variables, or in `~/.agent-workscene/config.json` (names in brackets).
-`AGENT_WORKSCENE_DIR` puts that folder somewhere else.
+`AGENT_WORKSCENE_DIR` puts that folder somewhere else. For example, another port:
+
+- macOS and Linux: `AGENT_WORKSCENE_PORT=4800 npx agent-workscene`
+- Windows, in PowerShell: `$env:AGENT_WORKSCENE_PORT=4800; npx agent-workscene`
+- on every system, in `config.json`: `{ "port": 4800 }`
 
 | Variable | Default |
 | --- | --- |
