@@ -106,10 +106,19 @@ To see the titles of GitHub issues, install [`gh`](https://cli.github.com) and s
 - A command that waits for your permission looks the same as one that runs.
 - Agent Workscene is an independent project. It is not made or endorsed by Anthropic.
 
-## Help
+## Contributing
 
-Problems and ideas are welcome as [issues](https://github.com/osuobiem/agent-workscene/issues). Please do not
-paste your session files there: they hold your conversations. [How it works](docs/details.md) is the
-place to begin with the code, and `node --test` runs the tests.
+Problems, ideas and pull requests are welcome.
 
-[MIT licence](LICENSE)
+- **Found a problem?** Open an [issue](https://github.com/osuobiem/agent-workscene/issues). Say which system,
+  browser and Node version you use.
+- **A small change?** Send a pull request. For anything bigger, open an issue first, so that no work is wasted.
+- **Never paste session files**, or pictures of your own sessions: they show your work. The demo
+  (`?demo=1`) is good for pictures.
+
+To work on it, clone the repository and run `node server.mjs`. There is nothing to install or build, and it
+should stay that way: no packages, and every text for the page goes through `lib/redact.mjs`.
+`node --test` runs the tests; GitHub runs them for every pull request, on Linux, Windows and macOS.
+[How it works](docs/details.md) is the place to begin with the code.
+
+What you send in is shared under the same [MIT licence](LICENSE).
