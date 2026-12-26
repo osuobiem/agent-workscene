@@ -1267,6 +1267,7 @@ const kitchen = {
     g.dot(11, 12, 6, '#ffffff').dot(11, 12, 4.4, '#bfe6ff').plain(() => g.line([9, 13.8, 12.6, 9.6], 1.6, '#ffffff')).box(4, 26.4, 14, 6.4, 1, GREY)
   },
   mug: (g) => g.ring(2.6, 0, 1.3, 1, TOMATO).box(-2.2, -2.4, 4.6, 5, [0.6, 0.6, 1.4, 1.4], TOMATO).plain(() => g.box(-1.6, -2, 3.4, 1, 0.4, '#ffe2b0')),
+  prey: true, // the cat runs after this one
   critter(k, dir) {
     // A mouse with a piece of cheese
     const { g, x, y, t } = k

@@ -4,7 +4,7 @@
 // Four canvases lie on each other: the rooms (painted once), everything that moves, the light of
 // the evening (small and soft, multiplied onto what is below), and the signs, which stay readable.
 import { drawText, fit, measure, setUnit, wrap } from './font.js'
-import { areasOf, makeLayout } from './layout.js'
+import { areasOf, awake, makeLayout } from './layout.js'
 import { ACCENTS, drawPerson, ease, footShadow, lookOf, REST } from './people.js'
 import { Album, blend, canvas, clamp, clear, INK, INK_WIDTH, pen, shade } from './pixel.js'
 import { themeById } from './themes.js'
@@ -331,6 +331,7 @@ export class Scene {
   }
   /** Somebody walks or cheers: names and bubbles move with them. */
   moving() {
+    if (this.cat.mode === 'chase') return true
     for (const a of this.actors.values()) if (a.path.length || a.cheer > this.t) return true
     return false
   }
@@ -493,28 +494,46 @@ export class Scene {
 
   updateCat(dt) {
     const c = this.cat
-    const room = this.layout.lounge.room
+    const { room } = this.layout.lounge
+    const floor = room.y + room.h - 5
+    // In the kitchen a mouse comes by. The cat is after it, but only a bit, and never gets it.
+    const m = this.theme.prey ? this.critter : null
+    const near = m && m.y > room.y + room.wall ? Math.abs(m.x - c.x) : Infinity
+    const past = near < 46 && (m.x - c.x) * m.dir > 6
+    if (c.mode !== 'chase' && past && this.t > (c.tired ?? 0)) Object.assign(c, { mode: 'chase', until: this.t + 2.6 + Math.random() * 1.6, pace: 0 })
+    if (c.mode === 'chase') {
+      if (this.t > c.until || near > 120) return void Object.assign(c, { mode: 'sit', hop: 0, until: this.t + 7, tired: this.t + 9 })
+      c.dir = m.dir
+      m.scared = this.t + 1.5
+      c.pace = Math.min(80, (c.pace ?? 0) + 130 * dt)
+      c.x = clamp(c.x + c.dir * Math.min(c.pace * dt, Math.max(0, near - 17)), 14, room.w - 14)
+      c.y += (floor - c.y) * Math.min(1, dt * 6)
+      c.hop = near < 26 ? Math.abs(Math.sin(this.t * 8)) * 4.5 : 0
+      return
+    }
     if (c.mode === 'walk') {
       const d = c.target - c.x
       c.dir = d > 0 ? 1 : -1
       c.x += Math.sign(d) * Math.min(Math.abs(d), 16 * dt)
+      c.y += (floor - c.y) * Math.min(1, dt * 2)
       if (Math.abs(d) < 1) Object.assign(c, { mode: Math.random() < 0.6 ? 'sit' : 'sleep', until: this.t + 12 + Math.random() * 30 })
     } else if (this.t > c.until) {
       if (c.mode === 'sleep') Object.assign(c, { mode: 'sit', until: this.t + 3 })
       else Object.assign(c, { mode: 'walk', target: 24 + Math.random() * (room.w - 90) })
-      c.y = room.y + room.h - 5
     }
   }
 
   updateCritter(dt) {
     if (!this.critter) {
       if (this.t < this.nextCritter) return
-      const lane = this.layout.lanes[(Math.random() * this.layout.lanes.length) | 0]
+      const { lanes } = this.layout
+      // Where there is something to chase, it likes to cross the cat's floor
+      const lane = this.theme.prey && Math.random() < 0.5 ? lanes.at(-1) : lanes[(Math.random() * lanes.length) | 0]
       const dir = Math.random() < 0.5 ? 1 : -1
       this.critter = { x: dir > 0 ? -14 : this.layout.W + 14, y: lane.y + 5, dir }
       return
     }
-    this.critter.x += this.critter.dir * 34 * dt
+    this.critter.x += this.critter.dir * (this.critter.scared > this.t ? 72 : 34) * dt
     if (this.critter.x < -20 || this.critter.x > this.layout.W + 20) {
       this.critter = null
       this.nextCritter = this.t + 25 + Math.random() * 40
@@ -690,7 +709,7 @@ export class Scene {
     if (this.empty()) this.drawEmpty()
   }
 
-  empty = () => !this.state.controls.some((c) => c.live > 0)
+  empty = () => !awake(this.state.controls)
 
   drawSpark(p) {
     const { g } = this
@@ -1138,6 +1157,7 @@ const mat = [d0.x - 27, d0.y - 3, d1.x - d0.x + 54, d1.y - d0.y + 27, 7]
     g.ctx.save()
     g.ctx.translate(c.x, c.y)
     g.oval(0, 0, 8, 1.6, clear('#33264a', 0.18))
+    g.ctx.translate(0, -(c.hop ?? 0))
     g.ctx.scale(c.dir, 1)
     const head = (x, y, shut) => {
       for (const s of [-1, 1]) g.shape((p) => { p.moveTo(x + s * 0.8, y - 2.8); p.lineTo(x + s * 3.3, y - 5.6); p.lineTo(x + s * 3.6, y - 1.4); p.closePath() }, fur)
@@ -1156,7 +1176,7 @@ const mat = [d0.x - 27, d0.y - 3, d1.x - d0.x + 54, d1.y - d0.y + 27, 7]
       g.oval(-0.6, -4.2, 4.2, 4.6, fur).oval(1.2, -3, 2, 3, '#fff1dc').line([1.4, -3, 1.6, -0.6], 1.6, fur)
       head(1.6, -10.2, t % 4 < 0.18)
     } else {
-      const s = Math.sin(t * 10) * 2
+      const s = Math.sin(t * (c.mode === 'chase' ? 22 : 10)) * (c.mode === 'chase' ? 3 : 2)
       for (const [x, k] of [[-4.6, 1], [-2.8, -1], [2.6, 1], [4.2, -1]]) g.line([x, -3.6, x + s * k * 0.7, -0.6], 1.6, k > 0 ? fur : dark)
       g.curve(-6, -5.6, -10, -7, -9.6, -11 + s * 0.4, 1.8, dark)
       g.oval(-0.6, -5.2, 6.4, 2.9, fur).line([-2.4, -7.8, -2, -5.8], 0.8, dark).line([0.4, -7.9, 0.8, -5.9], 0.8, dark)

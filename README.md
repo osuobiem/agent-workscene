@@ -22,15 +22,13 @@ moves up to a balcony and leads a team of its own. Long tests and builds are don
 You need [Node](https://nodejs.org) 22 or newer, and nothing else: no packages, no build.
 
 ```bash
-git clone https://github.com/osuobiem/agent-workscene.git
-cd agent-workscene
-node server.mjs
+npx agent-workscene
 ```
 
 Then open <http://localhost:4777>. It finds your sessions by itself. `Ctrl+C` in the terminal stops it.
 If port 4777 is taken, choose another one with `AGENT_WORKSCENE_PORT` (see [Settings](#settings)).
 
-Coming soon: `npx agent-workscene`, without cloning anything.
+Or without npm: `git clone https://github.com/osuobiem/agent-workscene.git`, then `node server.mjs` in that folder.
 
 ## Your data stays with you
 
@@ -53,7 +51,7 @@ Coming soon: `npx agent-workscene`, without cloning anything.
 - Keys: `Tab` or the arrows move between people, `Enter` opens, `Escape` closes, `S` is the sound, `F` is
   fullscreen. In fullscreen the bar and the pointer leave after three quiet seconds and come back
   with any movement or key.
-- Day and night follow your clock.
+- Day and night follow your clock. The light goes out when nobody works and every mission control sleeps.
 
 **Sound** is off until you press it. Then there is a soft background for the place, and short sounds
 for the work at the machine and when somebody arrives, starts to write or test,

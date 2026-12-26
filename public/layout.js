@@ -9,6 +9,9 @@ const MACHINE_W = 126
 const AISLE = 14
 const MIN_AREA = 150
 
+/** Is anybody up? While a mission control is awake the light stays on, also without workers. */
+export const awake = (controls) => controls.some((c) => c.live > 0 || (Boolean(c.owner) && c.state !== 'asleep'))
+
 /** The areas a state needs. The room that nobody leads closes while nobody works in it. */
 export function areasOf(controls, slotsOf) {
   const areas = controls.map((c) => ({ id: c.id, slots: slotsOf(c), led: Boolean(c.owner) }))
