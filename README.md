@@ -1,19 +1,43 @@
 # Agentorama
 
-> An early version. It is made and used on macOS; Linux, Windows, Safari and Firefox are still being tested.
+**Watch your Claude Code agents at work, in a tiny tycoon world.**
 
-A live view of your Claude Code sessions, as a small management game. Every session sits at a desk
-in the room *Sessions*, and you see what each of them is doing right now. A session that starts
-subagents becomes a *mission control* on a balcony of its own, with its workers at their desks below.
+[**Try the demo**](https://osuobiem.github.io/agentorama/) in your browser: invented workers, nothing to install.
+
+[![A factory in which small workers sit at desks, one tends a furnace and others rest on sofas](docs/factory.png)](https://osuobiem.github.io/agentorama/)
+
+Every Claude Code session on your computer gets a worker at a desk, and you see what each of them is
+doing right now: reading, writing, testing, waiting for you, or stuck. A session that starts subagents
+moves up to a balcony and leads a team of its own. Long tests and builds are done at the big machine.
+
+| Office | Kitchen | Spellworks |
+| --- | --- | --- |
+| ![The office, with a big copier](docs/office.png) | ![The kitchen in the evening, with an oven](docs/kitchen.png) | ![The spellworks at night, with a dragon](docs/spellworks.png) |
+
+> This is an early version. Its tests run on macOS, Linux and Windows; the page itself has been used
+> in Chrome on a Mac. Firefox is not tested.
 
 ## Start
 
+You need [Node](https://nodejs.org) 22 or newer, and nothing else: no packages, no build.
+
 ```bash
+git clone https://github.com/osuobiem/agentorama.git
+cd agentorama
 node server.mjs
 ```
 
-Then open <http://localhost:4777>. It needs Node 22 and nothing else: no packages, no build.
-`http://localhost:4777/?demo=1` shows invented workers in every state, without real data.
+Then open <http://localhost:4777>. It finds your sessions by itself.
+
+## Your data stays with you
+
+- It only reads Claude Code's own files, and **nothing leaves your computer**.
+- The page never gets your prompts, Claude's answers, commands, file contents or full paths. It gets
+  short descriptions, such as "Runs the tests", names of files, branches and project folders, and times.
+- Texts that look as if they hold a password, key or address are dropped. That check is a net, not a proof.
+- Only your own computer can open the page. There is no sign-in, so do not run it on a computer you share.
+
+[Exactly what is read, and what the page gets](docs/details.md)
 
 ## Look around
 
@@ -35,6 +59,8 @@ most one a second; only the work at the machine sounds with the movement. Your c
 click or key: until then the button says "Sound paused". It is silent while the tab is hidden, also
 for finished and stuck, because a hidden page asks the server for nothing.
 
+### What you see
+
 | In the picture | It means |
 | --- | --- |
 | Lamp on a desk: green, amber, red | working, waiting, stuck |
@@ -47,81 +73,9 @@ for finished and stuck, because a hidden page asks the server for nothing.
 | Break area | finished in the last 25 minutes |
 | Shelf | one piece for each task finished today |
 
-For screenshots: `?hour=22`, `?view=list`, and with `demo=1` also `controls=1..4`,
-`empty=1`, `freeze=1`.
-
-## What it reads
-
-Only reads, never writes, under `~/.claude/projects/` (or in `CLAUDE_CONFIG_DIR`), for all projects:
-
-- `<project>/<session>/subagents/agent-*.meta.json` and `agent-*.jsonl`: the workers. Each file is
-  read once, then only what was added.
-- the last 768 KB of `<project>/<session>.jsonl`, then what is added: the session's own steps. In a
-  long session the count of steps is therefore a minimum, such as `212+`.
-- `<project>/<session>/custom-title.json`: the session's name.
-
-And beside that:
-
-- `.git` of the folder a session works in: only the address of `origin`, for the links to issues.
-- only if you turn it on, `gh issue view` for issue titles, kept in `~/.agentorama/`. With
-  `AGENTORAMA_GH_PER_HOUR=6` it asks GitHub for at most six an hour, with your own sign-in. Without it
-  nothing leaves your computer, and issue numbers are still links.
-- with a lock script: the lock beside it, and `ps`, to see whose job runs and whose waits.
-
-These formats are Claude Code's own and undocumented, so an update can change them. Lines that are
-not understood are skipped, and the page says so when it understands none. Nothing is read while no page is open or the tab is hidden.
-
-## How a state is decided
-
-In this order (`lib/state.mjs`):
-
-1. **finished**: the last step handed in the report, or the meta file says `finished` and no
-   background job is left. Any later step wakes the worker again.
-2. **at the machine**: its test or build has run for 4 seconds, or another command for 20, and it does
-   nothing else meanwhile. The first to come keeps the place. With a lock script: its process holds
-   the lock, or waits for it (**in line**).
-3. **gone**: no sign of life for 60 minutes and never handed in.
-4. **delivering**: opened a pull request in the last 30 seconds.
-5. **arriving**: no step yet.
-6. By the step that runs now: **reading, writing, testing, waiting, thinking**; **stuck** when one
-   step runs longer than 15 minutes.
-7. No step running: **waiting** if its turn ended or a background job is out, **stuck** after 8
-   quiet minutes, else **thinking**.
-
-A session without subagents hands nothing in. When its turn ends it **waits** for you, and after ten
-minutes it is **finished** and takes a seat in the break area, until you write again.
-
-A command that waits for your permission looks the same as one that runs.
-
-With a lock script two things are worked out, not read. A job is matched to a worker by the words of its command and
-its start time. A job that matches nobody is given to mission control when exactly one mission
-control has something running.
-
-## What the page gets, and what it never gets
-
-It gets: nicknames, a short hash for each worker, the task's short description or the session's name, the name of
-the project's folder, issue and pull request numbers and links, model,
-branch, state, times and counts, base names of edited files, the tool's name, and one sentence for
-each step. The sentence is the short description Claude wrote for the command (at most 120
-characters), or a fixed phrase such as "Runs the tests".
-
-It never gets: commands, prompts, answers, tool results, file contents, full paths, environment
-values, or any other part of a transcript. Paths are cut to their last name, a home folder to "the
-home folder" and a web address to "a web address". A text is dropped whole if it looks as if it holds
-a key, token, password, e-mail address, telephone or card number, or the address of a computer. That
-check is a net, not a proof: a secret written as ordinary words in a description would pass.
-
-The server listens on `127.0.0.1` only, answers `GET` for a fixed set of files, checks the `Host`
-header, sends no CORS headers, and sets a Content-Security-Policy that allows nothing from
-elsewhere. There is no sign-in: every program on this computer can read the page, and so can other
-people who are signed in to it. Do not run it on a computer you share.
-
-The page draws only as many pictures as the movement needs, and fewer while another window is in
-front. Hidden or as a list it uses next to nothing.
-
 ## Settings
 
-None are needed. As environment variables, or in `~/.agentorama/config.json` (names in brackets).
+None are needed. You can set these as environment variables, or in `~/.agentorama/config.json` (names in brackets).
 `AGENTORAMA_DIR` puts that folder somewhere else.
 
 | Variable | Default |
@@ -141,22 +95,20 @@ None are needed. As environment variables, or in `~/.agentorama/config.json` (na
 With `AGENTORAMA_HEAVY_SCRIPT` the machine belongs to that script alone: whoever holds its lock (a
 folder with a file `pid`) works the machine, and the others stand in line.
 
-## Code
+To see the titles of GitHub issues, install [`gh`](https://cli.github.com) and set
+`AGENTORAMA_GH_PER_HOUR=6`. It then asks GitHub for at most six titles an hour, with your own sign-in.
 
-`server.mjs` starts it. `lib/` reads and decides: `tail` follows a file, `projects` finds a project's name and repository,
-`steps` turns a tool call into a safe sentence, `redact` is the gate for every text, `record` and `state` hold and judge a
-worker, `machine` and `issues` do what they say. `public/` is the page: `layout` (where things
-stand), `scene` (the simulation), `themes` (furniture, clothes, words), `people`, `pixel` (drawing
-tools) and `font` (text), `sound`, `ui`. Everything is drawn in code at the screen's resolution on
-four canvases: rooms, people, evening light, signs. There are no picture, font or sound files.
+## Good to know
 
-Lines, cel shading and gloss come from the pen in `pixel.js` (`ink`, `down`, `gloss`), so new things
-look alike by themselves. The work at a machine is `Shift` in `scene.js`: it picks tasks
-by what the machine needs and never one of the last three.
+- Claude Code's files are not made for other programs, so an update of Claude Code can break this. The
+  page says so when it can no longer read them.
+- A command that waits for your permission looks the same as one that runs.
+- Agentorama is an independent project. It is not made or endorsed by Anthropic.
 
-A theme is one object in `public/themes.js` (room, furniture, clothes, words, and for the machine:
-`spots`, `tasks`, `acts`, `tools`, `answers`, `tick`) and one set in `public/sound.js`.
+## Help
 
-```bash
-node --test
-```
+Problems and ideas are welcome as [issues](https://github.com/osuobiem/agentorama/issues). Please do not
+paste your session files there: they hold your conversations. [How it works](docs/details.md) is the
+place to begin with the code, and `node --test` runs the tests.
+
+[MIT licence](LICENSE)

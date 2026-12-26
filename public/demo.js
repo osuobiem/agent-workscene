@@ -8,8 +8,8 @@ const CAST = [
   ['testing', 'The player remembers its volume', 409, 'Tests player.test.ts', 'Opus 5.6', 51],
   ['thinking', 'Friends can swap a playlist', 418, 'Thinks about the next step', 'Opus 5.6', 17],
   ['machine', 'Faster list of songs', 402, 'Runs a full check', 'Opus 5.6', 72],
-  ['queueing', 'Export the week in music', 420, 'Waits in line for the big machine', 'Haiku 5.5', 26],
-  ['waiting', 'Photos load in the right order', 421, 'Waits for a job in the background', 'Sonnet 5.6', 41],
+  ['testing', 'Export the week in music', 420, 'Builds the app', 'Haiku 5.5', 26],
+  ['waiting', 'Photos load in the right order', 421, 'Waits for you', 'Sonnet 5.6', 41],
   ['stuck', 'Mystery of the song that plays twice', 399, 'No step for a while. Last: Searches the code', 'Opus 5.6', 95],
   ['delivering', 'Clear words when a song is missing', 424, 'Opened pull request #431', 'Opus 5.6', 63],
 ]
@@ -24,8 +24,8 @@ function worker(i, [state, title, issue, now, model, minutes], t) {
   const done = state === 'finished'
   const steps = STEPS.map(([kind, text], n) => ({ t: t - (STEPS.length - n) * 47_000, end: t - (STEPS.length - n) * 47_000 + 9000 + n * 900, kind, tool: 'Bash', text, failed: n === 5 }))
   return {
-    id: `demo-${i}`, name: NAMES[i % NAMES.length], look: ((i + 3) * 2654435761) >>> 0, color: (i * 5) % 12, helper: false, title,
-    issues: [{ number: issue, title, url: '' }], model, state, now, since: t - 65_000, job: state === 'machine' ? 'running' : state === 'queueing' ? 'queued' : '',
+    id: `demo-${i}`, name: NAMES[i % NAMES.length], look: ((i + 3) * 2654435761) >>> 0, color: (i * 5) % 12, helper: false, title, project: 'jukebox',
+    issues: [{ number: issue, title, url: '' }], model, state, now, since: t - 65_000, job: state === 'machine' ? 'running' : '',
     started, last: t - 5000, finishedAt: done ? t - ((i * 3) % 20) * MIN - 9000 : 0, stepCount: 20 + minutes, steps: steps.reverse(),
     files: ['song-list.tsx', 'song-list.test.ts', 'en-GB.ts', 'notes.md'], branch: `demo-${issue}`,
     pr: state === 'delivering' || done ? { number: 431 + i, url: '' } : null,
@@ -42,7 +42,7 @@ export function startDemo(send, params) {
   const many = Math.max(1, Math.min(4, Number(params.get('controls')) || 2))
   const born = Date.now()
   let round = 0
-  const cast = CAST.map((c) => [...c])
+  let cast = CAST.map((c) => [...c])
   const make = () => {
     const t = Date.now()
     const all = empty ? [] : cast.map((c, i) => worker(i, [c[0], c[1], c[2], c[3], c[4], c[5] + (t - born) / MIN], t))
@@ -50,18 +50,19 @@ export function startDemo(send, params) {
     const old = [0, 1, 2].map((n) => ({ ...worker(30 + n, ['finished', 'An older task', 380 + n, 'Handed in the work', 'Sonnet 5.6', 200], born), finishedAt: new Date(t).setHours(0, 5 + n, 0, 0) }))
     const parts = Array.from({ length: many }, () => [])
     all.forEach((w, i) => parts[many === 1 ? 0 : i < 5 ? 0 : 1 + ((i - 5) % (many - 1))].push(w))
-    const heads = [['Player and playlists', 'Captain Brass', 'writing', 'Briefs a new worker'], ['Night shift fixes', 'Madame Plum', 'waiting', 'Keeps an eye on the workers'], ['Sharing', 'Chief Walnut', 'reading', 'Reads the reports'], ['Big clean-up', 'Doctor Beam', 'asleep', 'Dozes off']]
-    const controls = parts.map((p, n) => boss(`demo-control-${n}`, heads[n][1], heads[n][0], 700 + n * 37, empty ? 'asleep' : heads[n][2], empty ? 'Dozes off' : heads[n][3], [...p, ...(n === 0 ? [...finished, ...old] : [])], n))
+    const heads = [['Sessions'], ['Player and playlists', 'Captain Brass', 'writing', 'Briefs a new worker'], ['Night shift fixes', 'Madame Plum', 'waiting', 'Keeps an eye on the workers'], ['Sharing', 'Chief Walnut', 'reading', 'Reads the reports']]
+    const controls = parts.map((p, n) => {
+      const [title, name, state, now] = heads[n]
+      const c = boss(`demo-control-${n}`, name, title, 700 + n * 37, empty ? 'asleep' : state, empty ? 'Dozes off' : now, [...p, ...(n === 0 ? [...finished, ...old] : [])], n)
+      // The first room is for sessions without workers of their own: nobody leads it
+      return n === 0 ? { ...c, owner: null, boss: null, state: empty ? 'asleep' : 'working' } : c
+    })
     const holder = all.find((w) => w.state === 'machine')
-    const queue = all.filter((w) => w.state === 'queueing')
     const on = (...s) => all.filter((w) => s.includes(w.state)).length
     send({
       v: 1, loading: false,
-      machine: {
-        holder: holder ? { owner: holder.id, text: holder.now, since: born - 4 * MIN } : null,
-        queue: [...queue.map((w) => ({ owner: w.id, text: w.now, since: born })), ...(empty || many < 2 ? [] : [{ owner: 'demo-0', text: 'Builds the app', since: born }])],
-      },
-      counts: { working: on('arriving', 'writing', 'reading', 'testing', 'thinking', 'machine', 'delivering'), waiting: on('queueing', 'waiting', 'stuck'), done: 7 + cast.filter((c) => c[0] === 'finished').length },
+      machine: { holder: holder ? { owner: holder.id, text: holder.now, since: born - 4 * MIN } : null, queue: [], more: on('testing') },
+      counts: { working: on('arriving', 'writing', 'reading', 'testing', 'thinking', 'machine', 'delivering'), waiting: on('waiting', 'stuck'), done: 7 + cast.filter((c) => c[0] === 'finished').length },
       controls: empty ? controls.slice(0, 1) : controls,
     })
   }
@@ -72,12 +73,17 @@ export function startDemo(send, params) {
     () => cast.push(['arriving', 'A fresh pair of eyes on lyrics', 430, 'Reads the brief', 'Opus 5.6', 0]),
     () => Object.assign(cast[4], { 0: 'finished', 3: 'Handed in the work' }) && Object.assign(cast[5], { 0: 'machine', 3: 'Builds the app' }),
     () => Object.assign(cast[9], { 0: 'reading', 3: 'Reads lyrics.ts and 2 more' }) && Object.assign(cast[1], { 0: 'writing', 3: 'Edits playlists.ts' }),
-    () => Object.assign(cast[3], { 0: 'queueing', 3: 'Waits in line for the big machine' }),
+    () => Object.assign(cast[3], { 0: 'testing', 3: 'Tests playlists.test.ts' }),
     () => Object.assign(cast[2], { 0: 'delivering', 3: 'Opened pull request #433' }) && Object.assign(cast[8], { 0: 'finished', 3: 'Handed in the work' }),
   ]
   setInterval(() => {
     const act = story[round++]
     if (act) act()
+    // After a quiet while the story begins again
+    if (round > story.length + 5) {
+      round = 0
+      cast = CAST.map((c) => [...c])
+    }
     make()
   }, 9000)
 }

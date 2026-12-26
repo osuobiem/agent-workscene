@@ -9,7 +9,9 @@ import { issueText, Panel, renderList, tipContent } from './ui.js'
 
 const $ = (id) => document.getElementById(id)
 const params = new URLSearchParams(location.search)
-const demo = params.get('demo') === '1'
+// The server answers only on this computer: anywhere else this is the public page, which has only the demo
+const home = ['localhost', '127.0.0.1'].includes(location.hostname)
+const demo = !home || params.get('demo') === '1'
 const calm = matchMedia('(prefers-reduced-motion: reduce)')
 
 const saved = {
@@ -427,6 +429,7 @@ setView((params.get('view') ?? saved.get('view') ?? (calm.matches ? 'list' : 'sc
 if (demo) {
   $('demo').hidden = false
   $('link').hidden = true
+  $('get').hidden = home
   startDemo(receive, params)
 } else {
   connect()

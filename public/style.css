@@ -37,6 +37,7 @@ h1 { display: flex; align-items: center; gap: 9px; margin: 0; font: 21px/1 var(-
 #link i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--ink); background: #ffc021; }
 #link.on i { background: #54e84a; }
 #link.off i { background: #e5484d; }
+#get { color: #fff; font: 13px/1.5 var(--head); }
 #demo { background: #ffd23c; color: var(--ink); padding: 3px 12px; border: 2px solid var(--ink); border-radius: 99px; font: 12px/1.5 var(--head); }
 .tools { display: flex; gap: 8px; margin-left: auto; }
 .tools { align-items: center; }
