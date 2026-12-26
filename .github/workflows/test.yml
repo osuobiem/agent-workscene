@@ -1,16 +1,26 @@
 name: Tests
 on:
   push:
+    paths-ignore: ['**.md', 'docs/**', LICENSE]
   pull_request:
+    paths-ignore: ['**.md', 'docs/**', LICENSE]
 permissions:
   contents: read
+# A new push takes the place of an older one that still runs or waits
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   test:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest]
         node: [22, 24]
+        include:
+          # Only one: GitHub is often short of Macs, and cancels a job that waits too long
+          - os: macos-latest
+            node: 24
     runs-on: ${{ matrix.os }}
     timeout-minutes: 5
     steps:
