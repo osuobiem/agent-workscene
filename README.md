@@ -127,7 +127,8 @@ Problems, ideas and pull requests are welcome.
 
 To work on it, clone the repository and run `node server.mjs`. There is nothing to install or build, and it
 should stay that way: no packages, and every text for the page goes through `lib/redact.mjs`.
-`node --test` runs the tests; GitHub runs them for every pull request, on Linux, Windows and macOS.
+`node --test` runs the tests; GitHub runs them for every change to the code, on Linux and Windows, and once a
+week on macOS.
 [How it works](docs/details.md) is the place to begin with the code.
 
 What you send in is shared under the same [MIT licence](LICENSE).
