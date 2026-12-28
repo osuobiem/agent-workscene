@@ -96,6 +96,34 @@ test('a session that moved to another folder is followed there', () => {
   assert.deepEqual(w.snapshot().controls[0].workers.map((x) => x.project), ['two'])
 })
 
+test('a session silent for a day is not shown, however new its file; a new message brings it back', () => {
+  const h = home()
+  const shop = h.project('shop', '')
+  const main = path.join(h.folder(shop), id(1))
+  const old = (text) => text.replace(/"timestamp":"[^"]*"/g, `"timestamp":"${new Date(Date.now() - 25 * 3_600_000).toISOString()}"`)
+  write(`${main}.jsonl`, old(h.steps(shop, 'Read', {}, true)))
+  write(path.join(main, 'subagents', 'agent-a1.meta.json'), '{"description":"Count the coins"}')
+  write(path.join(main, 'subagents', 'agent-a1.jsonl'), old(h.steps(shop, 'SubagentHandback')))
+  const other = path.join(h.folder(shop), `${id(2)}.jsonl`)
+  write(other, old(h.steps(shop, 'Read', {}, true)))
+  const w = h.open()
+  w.tick()
+  assert.deepEqual([w.snapshot().controls, w.snapshot().notice], [[], 'nobody'])
+  // Claude Code writes something of its own: still nobody
+  fs.appendFileSync(other, `${JSON.stringify({ type: 'user', isMeta: true, timestamp: new Date().toISOString(), message: { content: 'note' } })}\n`)
+  w.tick()
+  assert.deepEqual(w.snapshot().controls, [])
+  // The user writes again: the session is back, without its worker of the day before
+  fs.appendFileSync(`${main}.jsonl`, h.steps(shop))
+  w.tick()
+  assert.deepEqual(w.snapshot().controls.map((c) => [c.id, c.workers.length]), [['floor', 1]])
+  // It takes on somebody new
+  write(path.join(main, 'subagents', 'agent-a2.meta.json'), '{"description":"Polish the till"}')
+  write(path.join(main, 'subagents', 'agent-a2.jsonl'), h.steps(shop))
+  w.tick(Date.now() + 5000)
+  assert.deepEqual(w.snapshot().controls.map((c) => c.workers.map((x) => x.title)), [['Polish the till']])
+})
+
 test('why there is nobody', () => {
   const h = home()
   const notice = () => {

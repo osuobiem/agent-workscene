@@ -23,6 +23,12 @@ And beside that:
 These formats are Claude Code's own and undocumented, so an update can change them. Lines that are
 not understood are skipped, and the page says so when it understands none. Nothing is read while no page is open or the tab is hidden.
 
+## Who is shown
+
+Sessions and workers that did something in the last 24 hours (`AGENT_WORKSCENE_ACTIVE_HOURS`). What counts is
+the time of the last message or step, not the date of the file. An older session comes back when you write in
+it again.
+
 ## How a state is decided
 
 In this order (`lib/state.mjs`):

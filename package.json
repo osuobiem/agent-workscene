@@ -1,6 +1,6 @@
 {
   "name": "agent-workscene",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A live view of your Claude Code sessions and their subagents, as a small management game.",
   "license": "MIT",
   "repository": "github:osuobiem/agent-workscene",
