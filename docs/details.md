@@ -46,6 +46,10 @@ In this order (`lib/state.mjs`):
 7. No step running: **waiting** if its turn ended or a background job is out, **stuck** after 8
    quiet minutes, else **thinking**.
 
+Commands in the background count as well, for main agents too: they go to the machine like any other, except
+those that only wait and servers such as `npm run dev`. When a main agent's turn has ended and its command
+still runs, it says so instead of "Waits for you". After an hour a background command no longer counts.
+
 A session without subagents hands nothing in. When its turn ends it **waits** for you, and after ten
 minutes it is **finished** and takes a seat in the break area, until you write again.
 

@@ -147,6 +147,8 @@ test('the open machine: long commands go there, quick ones and servers do not', 
   const server = call(0, 'Bash', { command: 'npm run dev', run_in_background: true })
   const moved = (c) => [c.line, result(S, c.id, 'Command running in background with ID: b1')]
   assert.equal(who(rec(...moved(server)), 5 * M), null)
+  const ci = call(0, 'Bash', { command: 'bash tools/local-ci.sh > ci.log 2>&1; tail -20 ci.log', run_in_background: true })
+  assert.equal(who(rec(...moved(ci)), 5 * M), 'w')
   const build = call(0, 'Bash', { command: 'cargo build', run_in_background: true })
   assert.equal(who(rec(...moved(build)), 5 * M), 'w')
   assert.equal(who(rec(...moved(build), notify(M, build.id)), 5 * M), null)
@@ -155,4 +157,20 @@ test('the open machine: long commands go there, quick ones and servers do not', 
   const r = rec(test1.line)
   const machine = openMachine([{ owner: 'w', rec: r }], T0 + 10 * S, settings)
   assert.equal(state(r, 10 * S, { machine }), 'machine')
+})
+
+test('a mission control whose turn has ended still has its work in the background', () => {
+  const started = (command, description) => {
+    const c = call(0, 'Bash', { command, description, run_in_background: true })
+    return [c, [c.line, result(S, c.id, 'Command running in background with ID: b1')]]
+  }
+  const boss = (r, ms, machine = null) => decideBoss(r, machine, T0 + ms, 'boss:s', 0)
+  const [ci, lines] = started('bash ci.sh; tail ci.log', 'Run local CI')
+  const r = rec(...lines, say(2 * S))
+  assert.deepEqual(boss(r, 40 * M), { state: 'testing', text: 'In the background: Run local CI' })
+  assert.equal(boss(r, 5 * M, { holder: { owner: 'boss:s', job: ci.id, text: 'Run local CI', since: T0 }, queue: [] }).state, 'machine')
+  assert.equal(boss(rec(...lines, say(2 * S), notify(M, ci.id)), 5 * M).text, 'Waits for you')
+  assert.equal(boss(rec(...started('gh pr checks 3 --watch')[1], say(2 * S)), 5 * M).state, 'waiting')
+  assert.equal(boss(rec(...started('npm run dev')[1], say(2 * S)), 5 * M).text, 'Waits for you')
+  assert.equal(boss(rec(...lines, ...started('./deploy.sh', 'Deploy it')[1], say(2 * S)), 5 * M).text, 'In the background: Deploy it (and 1 more)')
 })

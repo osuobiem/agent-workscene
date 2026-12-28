@@ -20,6 +20,10 @@ test('kinds of commands', () => {
     ['for i in $(seq 9); do sleep 5; done', 'wait', 'Waits for a job to end'],
     ['npm run test:unit', 'test', 'Runs the tests'],
     ['cargo test --all', 'test', 'Runs the tests'],
+    ['bash tools/local-ci.sh > ci.log; tail ci.log', 'test', 'Runs a full check'],
+    ['cd app && FOO=1 ./scripts/deploy.sh | tail -3', 'run', 'Runs a script'],
+    ['cat tools/local-ci.sh', 'read', 'Reads local-ci.sh'],
+    ['gh pr checks 12 --watch', 'wait', 'Waits for the checks on GitHub'],
     ['cd app && make', 'test', 'Builds the app'],
     ['./gradlew assembleDebug', 'test', 'Builds the app'],
     ['gh issue view 42 -R a/b', 'read', 'Reads issue #42'],
@@ -63,6 +67,11 @@ test('the shared machine: run, not mentioned', () => {
   assert.equal(bash('bash /x/heavy.sh pnpm build').text, 'Builds the app')
 })
 
+test('a server is known by its command', () => {
+  for (const c of ['npm run dev', 'pnpm start', 'PORT=1 node server.mjs', 'tail -f x.log', 'python3 -m http.server', 'vitest --watch']) assert.equal(bash(c).server, true, c)
+  for (const c of ['npm test', 'bash start-ci.sh', 'gh run watch 5', 'node build.js', 'gh pr checks --watch']) assert.equal(bash(c).server, false, c)
+})
+
 test('odd input does not throw', () => {
   for (const input of [null, undefined, 3, 'x', [], { command: 5 }, { file_path: {} }])
     for (const name of ['Bash', 'Read', 'Edit', 'Whatever', undefined]) assert.ok(describeStep(name, input).text)
@@ -70,7 +79,7 @@ test('odd input does not throw', () => {
 
 test('no command takes long to read', () => {
   const start = performance.now()
-  for (const command of ['for n in ' + '1'.repeat(3000) + ' x', 'pnpm ' + '--filter '.repeat(3000), 'a'.repeat(300_000), 'git '.repeat(90_000), 'cat <<E\n'.repeat(40_000), '/a'.repeat(100_000)])
+  for (const command of ['for n in ' + '1'.repeat(3000) + ' x', 'pnpm ' + '--filter '.repeat(3000), 'a'.repeat(300_000), 'git '.repeat(90_000), 'cat <<E\n'.repeat(40_000), '/a'.repeat(100_000), 'A=1 '.repeat(40_000), 'npm -x '.repeat(30_000), 'sh -x '.repeat(30_000), 'php '.repeat(50_000)])
     bash(command, { description: command })
   assert.ok(performance.now() - start < 2000)
 })
